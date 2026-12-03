@@ -100,7 +100,18 @@ public final class SVCommands {
     }
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildTrack() {
-        return Commands.literal("target_camera").then(Commands.argument("x", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg()).then(Commands.argument("y", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg()).then(Commands.argument("z", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg()).then(Commands.argument("target_mob", EntityArgument.entities()).then(Commands.argument("zoom", FloatArgumentType.floatArg(0.0f, 100.0f)).then(Commands.argument("zoom_time", FloatArgumentType.floatArg(0.0f)).then(Commands.argument("duration", FloatArgumentType.floatArg(0.0f)).then(Commands.argument("cinema_bars", BoolArgumentType.bool()).then(Commands.literal("direct").executes(ctx -> runTrack(ctx, false))).then(Commands.literal("follow").executes(ctx -> runTrack(ctx, true))))))))));
+        return Commands.literal("target_camera")
+            .then(Commands.argument("x", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg())
+            .then(Commands.argument("y", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg())
+            .then(Commands.argument("z", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg())
+            .then(Commands.argument("target_mob", EntityArgument.entities())
+            .then(Commands.argument("zoom", FloatArgumentType.floatArg(0.0f, 100.0f))
+            .then(Commands.argument("zoom_time", FloatArgumentType.floatArg(0.0f))
+            .then(Commands.argument("duration", FloatArgumentType.floatArg(0.0f))
+            .then(Commands.argument("cinema_bars", BoolArgumentType.bool())
+                .then(Commands.literal("direct").executes(ctx -> runTrack(ctx, false)))
+                .then(Commands.literal("follow").executes(ctx -> runTrack(ctx, true)))
+            ))))))));
     }
 
     private static int runTrack(CommandContext<CommandSourceStack> ctx, boolean followMode) throws CommandSyntaxException {
