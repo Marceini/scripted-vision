@@ -5,36 +5,30 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import net.dem0.scriptedvision.client.ClientEffectManager;
-import net.dem0.scriptedvision.network.payload.CameraPayload;
-import net.dem0.scriptedvision.network.payload.FadePayload;
-import net.dem0.scriptedvision.network.payload.FlashPayload;
-import net.dem0.scriptedvision.network.payload.PromptPayload;
-import net.dem0.scriptedvision.network.payload.TrackPayload;
+import net.dem0.scriptedvision.network.payload.*;
 
 @OnlyIn(Dist.CLIENT)
 public final class ClientPayloadHandler {
     private ClientPayloadHandler() {}
 
-    public static void handleFade(FadePayload payload, IPayloadContext context) {
-        ClientEffectManager.get().startFade(payload.rgb(), payload.inSpeed(), payload.duration(), payload.outSpeed());
+    public static void handleFade(FadePayload p, IPayloadContext c) {
+        ClientEffectManager.get().startFade(p.rgb(), p.inSpeed(), p.duration(), p.outSpeed());
     }
-
-    public static void handlePrompt(PromptPayload payload, IPayloadContext context) {
-        ClientEffectManager.get().startPrompt(payload.text(), payload.speedIn(), payload.duration(), payload.speedOut());
+    public static void handlePrompt(PromptPayload p, IPayloadContext c) {
+        ClientEffectManager.get().startPrompt(p.text(), p.speedIn(), p.duration(), p.speedOut());
     }
-
-    public static void handleFlash(FlashPayload payload, IPayloadContext context) {
-        ClientEffectManager.get().startFlash(payload.rgb(), payload.peakSpeed(), payload.fadeOutSpeed());
+    public static void handleFlash(FlashPayload p, IPayloadContext c) {
+        ClientEffectManager.get().startFlash(p.rgb(), p.peakSpeed(), p.fadeOutSpeed());
     }
-
-    public static void handleCamera(CameraPayload payload, IPayloadContext context) {
-        ClientEffectManager.get().startCamera(payload.x(), payload.y(), payload.z(),
-                payload.yaw(), payload.pitch(), payload.fov(),
-                payload.zoomTime(), payload.duration(), payload.cinemaBars());
+    public static void handleCamera(CameraPayload p, IPayloadContext c) {
+        ClientEffectManager.get().startCamera(p.x(), p.y(), p.z(), p.yaw(), p.pitch(), p.fov(),
+                p.zoomTime(), p.duration(), p.cinemaBars());
     }
-
-    public static void handleTrack(TrackPayload payload, IPayloadContext context) {
-        ClientEffectManager.get().startTrack(payload.x(), payload.y(), payload.z(), payload.targetUuid(),
-                payload.zoom(), payload.zoomTime(), payload.duration(), payload.cinemaBars(), payload.followMode());
+    public static void handleTrack(TrackPayload p, IPayloadContext c) {
+        ClientEffectManager.get().startTrack(p.x(), p.y(), p.z(), p.targetUuid(),
+                p.zoom(), p.zoomTime(), p.duration(), p.cinemaBars(), p.followMode());
+    }
+    public static void handleShake(ShakePayload p, IPayloadContext c) {
+        ClientEffectManager.get().startShake(p.amplitude(), p.rollAmplitude(), p.duration(), p.frequency());
     }
 }

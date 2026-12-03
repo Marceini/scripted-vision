@@ -3,5 +3,7 @@
   "scriptedvision.command.prompt": "Подсказка показана для %s игрок(ов)",
   "scriptedvision.command.flash": "Вспышка запущена для %s игрок(ов)",
   "scriptedvision.command.camera": "Кинематографическая камера запущена для %s игрок(ов)",
-  "scriptedvision.command.track": "Камера слежения запущена для %s игрок(ов)"
+  "scriptedvision.command.track": "Камера слежения запущена для %s игрок(ов)",
+  "scriptedvision.command.shake": "Тряска камеры для %s игрок(ов)",
+  "scriptedvision.command.earthquake": "Землетрясение для %s игрок(ов)"
 }

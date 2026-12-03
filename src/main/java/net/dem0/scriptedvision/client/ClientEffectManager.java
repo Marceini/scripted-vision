@@ -13,6 +13,7 @@ import net.dem0.scriptedvision.client.effect.FadeEffect;
 import net.dem0.scriptedvision.client.effect.FlashEffect;
 import net.dem0.scriptedvision.client.effect.PromptEffect;
 import net.dem0.scriptedvision.client.effect.SVEffect;
+import net.dem0.scriptedvision.client.effect.ShakeEffect;
 import net.dem0.scriptedvision.client.effect.TrackEffect;
 
 /**
@@ -25,6 +26,7 @@ public final class ClientEffectManager {
     private PromptEffect activePrompt;
     private CameraEffect activeCamera;
     private TrackEffect activeTrack;
+    private ShakeEffect activeShake;
     private final List<FlashEffect> flashes = new ArrayList<>();
 
     private ClientEffectManager() { }
@@ -32,8 +34,6 @@ public final class ClientEffectManager {
     public static ClientEffectManager get() {
         return INSTANCE;
     }
-
-    // ---- effect control (called from payload handlers) ----
 
     public void startFade(int rgb, float inSpeed, float duration, float outSpeed) {
         activeFade = new FadeEffect(rgb, inSpeed, duration, outSpeed);
@@ -47,9 +47,12 @@ public final class ClientEffectManager {
         flashes.add(new FlashEffect(rgb, peakSpeed, fadeOutSpeed));
     }
 
+    public void startShake(float amplitude, float rollAmplitude, float duration, float frequency) {
+        activeShake = new ShakeEffect(amplitude, rollAmplitude, duration, frequency);
+    }
+
     public void startCamera(double x, double y, double z, float yaw, float pitch, float zoomLevel,
                             float zoomTime, float duration, boolean cinemaBars) {
-        // Capture the player's current FOV as the baseline the zoom interpolates from and returns to.
         float baseFov = Minecraft.getInstance().options.fov().get();
         activeTrack = null;
         activeCamera = new CameraEffect(x, y, z, yaw, pitch, zoomLevel, zoomTime, duration, cinemaBars, baseFov);
@@ -62,60 +65,23 @@ public final class ClientEffectManager {
         activeTrack = new TrackEffect(x, y, z, targetUuid, zoomLevel, zoomTime, duration, cinemaBars, followMode, baseFov);
     }
 
-    // ---- frame lifecycle (called from the GUI layer) ----
-
     public void update(float dt) {
-        if (activeFade != null) {
-            activeFade.update(dt);
-            if (activeFade.isDone()) {
-                activeFade = null;
-            }
-        }
-        if (activePrompt != null) {
-            activePrompt.update(dt);
-            if (activePrompt.isDone()) {
-                activePrompt = null;
-            }
-        }
-        if (activeCamera != null) {
-            activeCamera.update(dt);
-            if (activeCamera.isDone()) {
-                activeCamera = null;
-            }
-        }
-        if (activeTrack != null) {
-            activeTrack.update(dt);
-            if (activeTrack.isDone()) {
-                activeTrack = null;
-            }
-        }
+        if (activeFade != null) { activeFade.update(dt); if (activeFade.isDone()) activeFade = null; }
+        if (activePrompt != null) { activePrompt.update(dt); if (activePrompt.isDone()) activePrompt = null; }
+        if (activeCamera != null) { activeCamera.update(dt); if (activeCamera.isDone()) activeCamera = null; }
+        if (activeTrack != null) { activeTrack.update(dt); if (activeTrack.isDone()) activeTrack = null; }
+        if (activeShake != null) { activeShake.update(dt); if (activeShake.isDone()) activeShake = null; }
         Iterator<FlashEffect> it = flashes.iterator();
-        while (it.hasNext()) {
-            FlashEffect flash = it.next();
-            flash.update(dt);
-            if (flash.isDone()) {
-                it.remove();
-            }
-        }
+        while (it.hasNext()) { FlashEffect flash = it.next(); flash.update(dt); if (flash.isDone()) it.remove(); }
     }
 
     public void render(GuiGraphics gg, int width, int height) {
-        // Flashes first so a fade/prompt can sit on top.
-        for (FlashEffect flash : flashes) {
-            flash.render(gg, width, height);
-        }
-        if (activeFade != null) {
-            activeFade.render(gg, width, height);
-        }
-        if (activePrompt != null) {
-            activePrompt.render(gg, width, height);
-        }
-        // Letterbox bars render on top of everything else when the camera is active.
+        for (FlashEffect flash : flashes) flash.render(gg, width, height);
+        if (activeFade != null) activeFade.render(gg, width, height);
+        if (activePrompt != null) activePrompt.render(gg, width, height);
         float barAlpha = activeCamera != null ? activeCamera.getBarAlpha()
                 : activeTrack != null ? activeTrack.getBarAlpha() : 0.0f;
-        if (barAlpha > 0.001f) {
-            renderCinemaBars(gg, width, height, barAlpha);
-        }
+        if (barAlpha > 0.001f) renderCinemaBars(gg, width, height, barAlpha);
     }
 
     private static void renderCinemaBars(GuiGraphics gg, int width, int height, float alpha) {
@@ -123,20 +89,20 @@ public final class ClientEffectManager {
         com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
         int barHeight = Math.max(20, height / 8);
         int color = net.dem0.scriptedvision.util.SVColors.argb(0x000000, alpha);
-        gg.fill(0, 0, width, barHeight, color);                                  // top bar
-        gg.fill(0, height - barHeight, width, height, color);                    // bottom bar
+        gg.fill(0, 0, width, barHeight, color);
+        gg.fill(0, height - barHeight, width, height, color);
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
 
     public boolean hasAnything() {
-        return activeFade != null || activePrompt != null || activeCamera != null || activeTrack != null || !flashes.isEmpty();
+        return activeFade != null || activePrompt != null || activeCamera != null
+                || activeTrack != null || activeShake != null || !flashes.isEmpty();
     }
 
-    public CameraEffect getActiveCamera() {
-        return activeCamera;
-    }
-
-    public TrackEffect getActiveTrack() {
-        return activeTrack;
-    }
+    public CameraEffect getActiveCamera() { return activeCamera; }
+    public TrackEffect getActiveTrack() { return activeTrack; }
+    public ShakeEffect getActiveShake() { return activeShake; }
+    public float getShakeYaw() { return activeShake != null ? activeShake.getOffsetYaw() : 0.0f; }
+    public float getShakePitch() { return activeShake != null ? activeShake.getOffsetPitch() : 0.0f; }
+    public float getShakeRoll() { return activeShake != null ? activeShake.getOffsetRoll() : 0.0f; }
 }

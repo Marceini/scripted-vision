@@ -3,5 +3,7 @@
   "scriptedvision.command.prompt": "Showing prompt to %s player(s)",
   "scriptedvision.command.flash": "Flashing screen for %s player(s)",
   "scriptedvision.command.camera": "Starting cinematic camera for %s player(s)",
-  "scriptedvision.command.track": "Starting target camera for %s player(s)"
+  "scriptedvision.command.track": "Starting target camera for %s player(s)",
+  "scriptedvision.command.shake": "Shaking camera for %s player(s)",
+  "scriptedvision.command.earthquake": "Earthquake for %s player(s)"
 }
